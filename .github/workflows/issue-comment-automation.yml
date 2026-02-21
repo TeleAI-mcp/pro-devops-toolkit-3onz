@@ -1,0 +1,32 @@
+name: Issue Comment Automation
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  comment-on-issue:
+    runs-on: ubuntu-latest
+    if: github.event.label.name == 'feature' || github.event.label.name == 'enhancement' || github.event.label.name == 'documentation'
+    steps:
+      - name: Post comment based on label
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const label = context.payload.label.name;
+            let message = '';
+            
+            if (label === 'feature') {
+              message = 'Thank you for the feature request. We will consider including this in a future release.';
+            } else if (label === 'enhancement') {
+              message = 'Thanks for the enhancement suggestion! We appreciate your input.';
+            } else if (label === 'documentation') {
+              message = 'Thank you for flagging this documentation issue. We will update it soon.';
+            }
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: message
+            });
